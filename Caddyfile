@@ -1,0 +1,8 @@
+n8n.example.com {
+	# If this server hosts other sites on the same public IP, bind explicitly
+	# so they share one server group instead of fighting over :443 — see
+	# README "Gotcha: the bind directive" for what happens without this.
+	bind <your-server-ip>
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:5678
+}
