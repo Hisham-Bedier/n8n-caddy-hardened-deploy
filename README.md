@@ -1,5 +1,7 @@
 # Hardening an Exposed n8n Deployment (Docker + Postgres + Caddy)
 
+[![Validate](https://github.com/Hisham-Bedier/n8n-caddy-hardened-deploy/actions/workflows/validate.yaml/badge.svg)](https://github.com/Hisham-Bedier/n8n-caddy-hardened-deploy/actions/workflows/validate.yaml)
+
 A case study and reusable config for replacing an insecure, ad-hoc n8n
 container with a properly hardened Docker Compose stack: authenticated,
 HTTPS-only, backed by Postgres instead of SQLite, and verified — not
@@ -73,7 +75,8 @@ Two things that are easy to write down and never actually test:
 ## Structure
 
 ```
-docker-compose.yml                    # n8n + Postgres, loopback-only, healthcheck-gated
+.github/workflows/validate.yaml       # CI: ShellCheck, compose validation, loopback-bind and image-pin guards
+docker-compose.yml                    # n8n + Postgres, loopback-only, healthcheck-gated, pinned n8n version
 Caddyfile                             # HTTPS reverse proxy, explicit bind
 scripts/claim-owner-account.sh        # close the owner-setup race before going live
 scripts/verify-restart-policy.sh      # prove crash recovery at the OS level, not the CLI level
@@ -82,7 +85,7 @@ scripts/verify-restart-policy.sh      # prove crash recovery at the OS level, no
 ## Usage
 
 ```bash
-cp .env.example .env   # fill in a real Postgres password and your domain
+cp .env.example .env   # fill in a real Postgres password, your domain and the n8n version you tested
 docker compose up -d
 ./scripts/claim-owner-account.sh you@example.com First Last
 # point DNS + Caddy at this host, then:

@@ -17,13 +17,15 @@ services:
       retries: 5
 
   n8n:
-    image: n8nio/n8n:latest
+    # Pinned to an explicit release, never `latest`: an unreviewed image update
+    # should not be able to land on a production automation server on restart.
+    image: n8nio/n8n:${N8N_VERSION:?set N8N_VERSION in .env}
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
     # Loopback only. A reverse proxy (Caddy) is the only path in — never
-    # publish this port directly (see README "What was wrong" section).
+    # publish this port directly (see README "The situation found on recon").
     ports:
       - "127.0.0.1:5678:5678"
     environment:

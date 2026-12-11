@@ -1,0 +1,42 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: ShellCheck the helper scripts
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y shellcheck
+          shellcheck --severity=warning scripts/*.sh
+
+      - name: Validate docker-compose.yml
+        run: docker compose --env-file .env.example config --quiet
+
+      - name: Fail if n8n is published on a non-loopback interface
+        run: |
+          docker compose --env-file .env.example config --format json \
+            | jq -e '.services.n8n.ports | all(.host_ip == "127.0.0.1")'
+
+      - name: Fail if any image uses the latest tag or no tag
+        run: |
+          docker compose --env-file .env.example config --images \
+            | tee /dev/stderr \
+            | awk -F: 'NF < 2 || $NF == "latest" { bad = 1 } END { exit bad }'
